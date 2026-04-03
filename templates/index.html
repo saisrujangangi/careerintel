@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CareerIntel AI</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="page-shell">
+    <div class="ambient ambient-one"></div>
+    <div class="ambient ambient-two"></div>
+
+    <div class="container">
+        <header class="hero-header {{ 'signed-in' if user else '' }}">
+            <div class="hero-copy">
+                <span class="eyebrow">Resume Intelligence Workspace</span>
+                <h1>Career<span>Intel</span> AI</h1>
+                <p>Transform your resume into a sharper, more competitive profile with AI-guided insights, salary signals, and practical next steps.</p>
+            </div>
+
+            {% if user %}
+            <div class="brand-mark" aria-label="CareerIntel AI logo">
+                <div class="brand-icon">CI</div>
+                <div class="brand-text">
+                    <strong>CareerIntel AI</strong>
+                    <span>Professional dashboard</span>
+                </div>
+            </div>
+            {% endif %}
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <section class="flash-wrap">
+            {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+        </section>
+        {% endif %}
+        {% endwith %}
+
+        {% if not user %}
+        <section class="marketing-grid">
+            <div class="feature-panel">
+                <h2>Build a better first impression</h2>
+                <div class="feature-list">
+                    <div class="feature-item">
+                        <i class="fa-solid fa-bolt"></i>
+                        <div>
+                            <strong>Fast role matching</strong>
+                            <p>See how well your resume fits a target role in seconds.</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fa-solid fa-chart-line"></i>
+                        <div>
+                            <strong>Salary signals</strong>
+                            <p>Estimate likely compensation based on experience and skills.</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fa-solid fa-route"></i>
+                        <div>
+                            <strong>Improvement roadmap</strong>
+                            <p>Get clear 30, 60, and 90 day guidance to close your gaps.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <section class="auth-grid">
+                <div class="auth-card">
+                    <h3>Login</h3>
+                    <form method="POST" action="{{ url_for('login') }}">
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" name="email" placeholder="you@example.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Password</label>
+                            <input type="password" name="password" placeholder="Enter password" required>
+                        </div>
+                        <button type="submit" class="analyze-btn small-btn">
+                            <i class="fa-solid fa-right-to-bracket"></i>
+                            Login
+                        </button>
+                    </form>
+                </div>
+
+                <div class="auth-card">
+                    <h3>Create Account</h3>
+                    <form method="POST" action="{{ url_for('register') }}">
+                        <div class="form-group">
+                            <label>Name</label>
+                            <input type="text" name="name" placeholder="Your full name" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" name="email" placeholder="you@example.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Password</label>
+                            <input type="password" name="password" placeholder="Create password" required>
+                        </div>
+                        <button type="submit" class="analyze-btn small-btn">
+                            <i class="fa-solid fa-user-plus"></i>
+                            Register
+                        </button>
+                    </form>
+                </div>
+            </section>
+        </section>
+        {% else %}
+
+        <section class="workspace-topbar">
+            <div class="workspace-intro">
+                <span class="status-pill"><i class="fa-solid fa-sparkles"></i> Career Workspace</span>
+                <h2>Welcome, {{ user.name }}</h2>
+                <p>{{ user.email }}<span class="separator-dot"></span>{{ history|length }} recent analyses saved</p>
+            </div>
+            <div class="workspace-actions">
+                <div class="mini-stat">
+                    <span>Saved reports</span>
+                    <strong>{{ history|length }}</strong>
+                </div>
+                <form method="POST" action="{{ url_for('logout') }}">
+                    <button type="submit" class="logout-btn">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                        Logout
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <section class="workspace-grid">
+            <div class="upload-card spotlight-card">
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">New analysis</span>
+                        <h3>Upload a resume and target a stronger match</h3>
+                    </div>
+                    <div class="helper-chip">
+                        <i class="fa-solid fa-file-arrow-up"></i>
+                        PDF or DOCX
+                    </div>
+                </div>
+
+                <form id="uploadForm" method="POST" enctype="multipart/form-data">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Upload Resume</label>
+                            <input type="file" name="resume" accept=".pdf,.docx" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Target Role</label>
+                            <input type="text" name="role" placeholder="e.g. Full Stack Developer" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Job Description</label>
+                        <textarea name="jd" rows="6" placeholder="Paste the full job description so the analysis can be more specific..." required></textarea>
+                    </div>
+                    <button type="submit" class="analyze-btn">
+                        <i class="fa-solid fa-brain"></i>
+                        Analyze Resume
+                    </button>
+                </form>
+            </div>
+
+            <aside class="side-panel">
+                <div class="card quick-help-card">
+                    <h3>Quick Boost Tips</h3>
+                    <div class="tip-list">
+                        <div class="tip-item">
+                            <i class="fa-solid fa-bullseye"></i>
+                            <p>Use the exact role title from the job post when it matches your experience.</p>
+                        </div>
+                        <div class="tip-item">
+                            <i class="fa-solid fa-list-check"></i>
+                            <p>Add measurable impact like revenue, speed, cost, or growth in your resume bullets.</p>
+                        </div>
+                        <div class="tip-item">
+                            <i class="fa-solid fa-key"></i>
+                            <p>Paste the full job description to improve ATS keyword coverage and interview prep.</p>
+                        </div>
+                    </div>
+                </div>
+
+                {% if history %}
+                <div class="card history-card">
+                    <h3>Recent Analyses</h3>
+                    <div class="history-list">
+                        {% for item in history %}
+                        <div class="history-item">
+                            <div>
+                                <strong>{{ item.role }}</strong>
+                                <p>{{ item.display_time }} · Score: {{ item.match_score }}%</p>
+                            </div>
+                            <span>{{ item.salary_range }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </aside>
+        </section>
+
+        {% if error %}
+        <div class="error-box">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            {{ error }}
+        </div>
+        {% endif %}
+
+        <div id="loader" class="loader hidden">
+            <div class="spinner"></div>
+            <p>AI is analyzing your resume and building your dashboard...</p>
+        </div>
+
+        {% if analyzed %}
+        <section class="results-hero card">
+            <div>
+                <span class="eyebrow">Latest result</span>
+                <h3>{{ dashboard_insights.headline }}</h3>
+                <p>{{ dashboard_insights.readiness }}. {{ dashboard_insights.trend_text }}.</p>
+            </div>
+            <div class="results-hero-stats">
+                <div class="hero-stat">
+                    <span>Profile score</span>
+                    <strong>{{ dashboard_insights.profile_score }}%</strong>
+                </div>
+                <div class="hero-stat">
+                    <span>Main focus</span>
+                    <strong>{{ dashboard_insights.focus_skills[0] }}</strong>
+                </div>
+                <div class="hero-stat">
+                    <span>Next milestone</span>
+                    <strong>{{ role }}</strong>
+                </div>
+            </div>
+        </section>
+
+        <section class="dashboard">
+            <div class="card score-card accent-card">
+                <h3>Skill Match</h3>
+                <div class="ring" style="--val: {{ data.match_score }}">
+                    <span>{{ data.match_score }}%</span>
+                </div>
+                <p>{{ data.match_level }}</p>
+            </div>
+
+            <div class="card">
+                <h3>Estimated Salary (US)</h3>
+                <p class="salary-range">${{ "{:,}".format(data.salary_estimate.low) }} - ${{ "{:,}".format(data.salary_estimate.high) }}</p>
+                <p class="salary-meta">Median: ${{ "{:,}".format(data.salary_estimate.median) }} | Confidence: {{ data.salary_estimate.confidence }}</p>
+                <p class="salary-meta">Experience detected: {{ data.salary_estimate.experience_years if data.salary_estimate.experience_years is not none else "Not clear" }} years</p>
+                <div class="tags" style="margin-top: 10px;">
+                    {% for s in data.salary_estimate.detected_skills %}
+                    <span class="tag green">{{ s }}</span>
+                    {% endfor %}
+                </div>
+                <p class="salary-note">{{ data.salary_estimate.note }}</p>
+            </div>
+
+            <div class="card">
+                <h3>Match Summary</h3>
+                <div class="summary-pair">
+                    <div>
+                        <span class="summary-label">Strengths</span>
+                        {% for s in dashboard_insights.strengths %}
+                        <p>{{ s }}</p>
+                        {% endfor %}
+                    </div>
+                    <div>
+                        <span class="summary-label">Priority skills</span>
+                        {% for s in dashboard_insights.focus_skills %}
+                        <p>{{ s }}</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="card wide-card">
+                <h3>Action Plan</h3>
+                <div class="action-list">
+                    {% for action in dashboard_insights.priority_actions %}
+                    <div class="action-item">
+                        <div class="action-icon"><i class="fa-solid {{ action.icon }}"></i></div>
+                        <div>
+                            <strong>{{ action.title }}</strong>
+                            <p>{{ action.detail }}</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Skills Found</h3>
+                <div class="tags">
+                    {% for s in data.found_skills %}
+                    <span class="tag green">{{ s }}</span>
+                    {% endfor %}
+                </div>
+                <h3 class="subheading">Missing Skills</h3>
+                <div class="tags">
+                    {% for s in data.missing_skills %}
+                    <span class="tag red">{{ s }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Roadmap</h3>
+                <ul class="roadmap-list">
+                    <li><span class="day-badge">30 Days</span> {{ data.roadmap.day_30 }}</li>
+                    <li><span class="day-badge">60 Days</span> {{ data.roadmap.day_60 }}</li>
+                    <li><span class="day-badge">90 Days</span> {{ data.roadmap.day_90 }}</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3>Interview Questions</h3>
+                {% for q in data.interview_prep %}
+                <div class="qbox">
+                    <p><b>Q:</b> {{ q.question }}</p>
+                    <span>{{ q.reason }}</span>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="card">
+                <h3>Recommended Videos</h3>
+                {% for v in data.yt_videos %}
+                <a class="yt-link" href="https://youtube.com/results?search_query={{ v.query }}" target="_blank" rel="noopener noreferrer">
+                    <div class="yt-icon">
+                        <i class="fa-brands fa-youtube"></i>
+                    </div>
+                    <span>{{ v.title }}</span>
+                </a>
+                {% endfor %}
+            </div>
+
+            <div class="card">
+                <h3>ATS Optimization</h3>
+                <p>{{ data.ats_optimization }}</p>
+            </div>
+        </section>
+        {% endif %}
+        {% endif %}
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

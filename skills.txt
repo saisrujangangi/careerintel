@@ -1,0 +1,6 @@
+python
+sql
+tableau
+machine learning
+excel
+data visualization
